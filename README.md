@@ -52,7 +52,6 @@ flowchart TD
 
 No conjunto de teste, o modelo do Experimento 2 empatou com o original: acurácia 97,37%, precisão 100%, recall 92,86% e F1 96,30%.
 
-## Como executar
 
 ## Como executar
 
