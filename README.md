@@ -1,159 +1,59 @@
-# Tech Challenge – Fase 2 (Projeto 1)
+# Tech Challenge — Fase 2 | Projeto 1
 
-Otimização, com Algoritmo Genético, dos hiperparâmetros de um Random Forest que classifica tumores de mama como benignos ou malignos, com explicações geradas por uma LLM.
+Este repositório apresenta o desenvolvimento de um projeto de otimização de modelos de diagnóstico utilizando **Machine Learning** e **Algoritmo Genético**.
 
-> Projeto acadêmico e experimental. Não foi validado para uso clínico.
+O repositório está organizado em duas versões complementares: um modelo introdutório, com abordagem mais didática, e o projeto otimizado, desenvolvido para atender aos requisitos da entrega.
 
-## Arquitetura
+## Organização do repositório
 
-```mermaid
-flowchart TD
-    A[data.csv] --> B[Limpeza e codificação<br>B = 0, M = 1]
-    B --> C[Divisão estratificada<br>455 treino / 114 teste]
-    C -->|treino| D[Random Forest original]
-    C -->|treino| E[Algoritmo Genético]
-    E <-->|fitness, validação cruzada 5 partes| F[Random Forest candidato]
-    E --> G[Melhores hiperparâmetros]
-    G --> H[Random Forest otimizado]
-    D --> I[Avaliação no teste]
-    H --> I
-    C -->|teste| I
-    I --> J[LLM na Groq: explicação global]
-    H --> K[Previsão individual]
-    K --> L[LLM na Groq: explicação individual]
-    J --> M[Avaliação manual das respostas]
-    L --> M
-    E -.resultados.-> N[(monitoramento_projeto.log)]
-    I -.métricas.-> N
-    J -.chamadas.-> N
-    L -.chamadas.-> N
-```
+### 1. Modelo introdutório
 
-## Decisões de implementação
+Notebook didático, com explicações e implementação mais simples, sem necessariamente atender a todos os critérios da entrega.
 
-| Tema | Decisão | Motivo |
-|---|---|---|
-| Genes | `n_estimators`, `max_depth`, `min_samples_split`, `min_samples_leaf`, `max_features`, `class_weight` | Controlam o tamanho das árvores e o peso das classes |
-| Fitness | 0,6 × recall + 0,4 × F1 | Prioriza a detecção de casos malignos sem ignorar a precisão |
-| Seleção | Torneio de 3 | Favorece os melhores e mantém diversidade |
-| Cruzamento | Uniforme | Cada gene vem de um dos dois pais |
-| Mutação | Por gene, com taxa configurável | Explora novas combinações |
-| Substituição | Geracional com elitismo de 1 | Preserva a melhor solução |
-| LLM | `openai/gpt-oss-20b` via API da Groq, temperatura 0,2 | Explicações em português, com pouca variação |
+**Conteúdo:**
+- Notebook: `Tech_Challenge_Fase2_basico.ipynb`
+- Base de dados: `data.csv`
 
-## Experimentos
+Acesse a pasta: [01-modelo-introdutorio](./01-modelo-introdutorio/)
 
-| Modelo | População | Gerações | Mutação | Fitness (validação cruzada) |
-|---|---|---|---|---|
-| Original | – | – | – | 0,9455 |
-| Experimento 1 | 10 | 10 | 0,10 | 0,9544 |
-| Experimento 2 | 20 | 15 | 0,20 | 0,9555 |
-| Experimento 3 | 30 | 20 | 0,30 | 0,9555 |
+### 2. Projeto otimizado
 
-No conjunto de teste, o modelo do Experimento 2 empatou com o original: acurácia 97,37%, precisão 100%, recall 92,86% e F1 96,30%.
+Versão completa do projeto, desenvolvida para atender aos critérios do Projeto 1 — Otimização de Modelos de Diagnóstico.
 
+**Principais recursos:**
+- Modelo de classificação Random Forest.
+- Otimização de hiperparâmetros por Algoritmo Genético.
+- Experimentos com diferentes configurações de população, gerações e mutação.
+- Avaliação de desempenho por métricas de classificação.
+- Integração com modelo de linguagem Groq para explicações dos resultados.
+- Monitoramento e registro da execução.
+- Testes automatizados dos operadores genéticos.
 
-## Como executar
+**Notebook principal:** `Tech_Challenge_Fase2_v5.ipynb`
 
-O projeto pode ser executado no Google Colab ou localmente pelo Visual Studio Code.
+Acesse a pasta: [02-projeto-otimizado](./02-projeto-otimizado/)
 
-### Google Colab
+Para conhecer os detalhes técnicos, resultados e instruções de execução, consulte o [README do projeto otimizado](./02-projeto-otimizado/README.md).
 
-1. Envie o notebook `.ipynb`, `operadores_geneticos.py` e `data.csv` para o Colab.
-2. Em *Secrets*, configure a variável `GROQ_API_KEY` e autorize seu acesso ao notebook.
-3. Execute as células na ordem apresentada.
+## Tecnologias utilizadas
 
-### Visual Studio Code
+- Python
+- Pandas
+- NumPy
+- Scikit-learn
+- Matplotlib
+- Seaborn
+- Algoritmo Genético
+- Groq API
+- Jupyter Notebook / Google Colab
+- Pytest
 
-1. Instale o Python e o Visual Studio Code.
-2. Instale as extensões Python e Jupyter.
-3. Abra a pasta do projeto no VS Code.
-4. Crie um ambiente virtual:
+## Base de dados
 
-```powershell
-python -m venv .venv
-```
+Foi utilizado o conjunto de dados **Breast Cancer Wisconsin Diagnostic**, destinado à classificação de tumores mamários em benignos e malignos.
 
-5. Ative o ambiente virtual no Windows PowerShell:
+Fonte: [Breast Cancer Wisconsin Diagnostic — Kaggle](https://www.kaggle.com/datasets/uciml/breast-cancer-wisconsin-data).
 
-```powershell
-.venv\Scripts\Activate.ps1
-```
+## Observação sobre a API Groq
 
-6. Atualize o pip:
-
-```powershell
-python -m pip install --upgrade pip
-```
-
-7. Instale as dependências:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-8. Abra o notebook `.ipynb` e selecione o ambiente virtual `.venv` como kernel.
-9. Configure a variável de ambiente `GROQ_API_KEY` ou informe a chave quando solicitada pelo notebook.
-10. Execute as células na ordem apresentada.
-
-### Arquivos necessários
-
-- Notebook `.ipynb`;
-- `operadores_geneticos.py`;
-- `data.csv`;
-- `requirements.txt`;
-- `test_operadores_geneticos.py` (para executar os testes).
-
-
-## Testes automatizados
-
-O projeto possui testes automatizados para verificar o funcionamento dos operadores do algoritmo genético, incluindo:
-
-- Criação e validação de indivíduos;
-- Seleção de indivíduos;
-- Cruzamento (*crossover*);
-- Mutação.
-
-Para executar os testes, abra o terminal na pasta principal do projeto e utilize:
-
-**Windows (PowerShell):**
-
-```powershell
-.venv\Scripts\python.exe -m pytest -v
-```
-
-O comando `-v` apresenta os resultados de cada teste, facilitando a identificação de possíveis erros.
-
-## Monitoramento
-
-O projeto utiliza o módulo `logging` do Python para registrar informações importantes durante a execução.
-
-O arquivo `monitoramento_projeto.log` armazena registros como:
-
-- Resultados dos experimentos com o algoritmo genético;
-- Métricas de avaliação dos modelos;
-- Chamadas realizadas à API da Groq;
-- Informações que auxiliam no acompanhamento da execução.
-
-Esse monitoramento permite acompanhar o comportamento do projeto e facilita a identificação de possíveis problemas.
-
-O arquivo de log é gerado automaticamente durante a execução e não é necessário criá-lo manualmente.
-
-## Dados utilizados
-
-O projeto utiliza o conjunto de dados **Breast Cancer Wisconsin (Diagnostic) Data Set**, disponibilizado no Kaggle pelo usuário `uciml`.
-
-- **Fonte:** [Kaggle – Breast Cancer Wisconsin Data](https://www.kaggle.com/datasets/uciml/breast-cancer-wisconsin-data)
-- **Licença:** [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-
-O uso e a redistribuição dos dados devem respeitar as condições da licença, incluindo atribuição da fonte, uso não comercial e compartilhamento de adaptações sob a mesma licença.
-
-## Limitações do projeto
-
-- **Tamanho da base de dados:** a avaliação foi realizada com uma divisão de treino e teste, utilizando 114 amostras no conjunto de teste.
-- **Validação externa:** o modelo não foi avaliado em uma base de dados independente.
-- **Otimização:** os resultados dependem dos parâmetros e das configurações utilizadas nos experimentos do algoritmo genético.
-- **Pontuações do modelo:** os valores apresentados pelo Random Forest são pontuações estimadas e não devem ser interpretados como probabilidades clínicas ou diagnósticos.
-- **Explicações com LLM:** as respostas geradas pela Groq são auxiliares e podem apresentar imprecisões, exigindo avaliação crítica.
-
-O projeto possui finalidade exclusivamente acadêmica e experimental. Seus resultados não substituem a avaliação de profissionais de saúde.
+A chave de API não está incluída neste repositório. Para executar as funcionalidades que utilizam a Groq, configure sua própria chave de forma segura, utilizando os Secrets do Google Colab ou uma variável de ambiente local.
